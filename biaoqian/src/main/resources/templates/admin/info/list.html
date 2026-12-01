@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>信息管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; }
+        .header { background: #2c3e50; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; }
+        .header a { color: white; text-decoration: none; }
+        .main { display: flex; height: calc(100vh - 60px); }
+        .sidebar { width: 200px; background: #34495e; color: white; }
+        .sidebar a { display: block; padding: 15px 20px; color: white; text-decoration: none; border-bottom: 1px solid #2c3e50; }
+        .sidebar a:hover, .sidebar a.active { background: #2c3e50; }
+        .content { flex: 1; padding: 20px; background: #ecf0f1; overflow-y: auto; }
+        .toolbar { background: white; padding: 15px; margin-bottom: 20px; border-radius: 5px; display: flex; justify-content: space-between; }
+        .toolbar .search { display: flex; gap: 10px; }
+        .toolbar input, .toolbar select { padding: 8px; border: 1px solid #ddd; border-radius: 3px; }
+        .btn { padding: 8px 15px; border: none; border-radius: 3px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        table { width: 100%; background: white; border-radius: 5px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ecf0f1; }
+        th { background: #34495e; color: white; }
+        .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+        .tag { padding: 2px 8px; border-radius: 3px; font-size: 12px; color: white; }
+        .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+        .pagination a { padding: 8px 12px; background: white; border-radius: 3px; text-decoration: none; color: #333; }
+        .pagination a.active { background: #3498db; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>信息管理系统 - 管理后台</h1>
+        <a href="/admin/logout">退出</a>
+    </div>
+
+    <div class="main">
+        <div class="sidebar">
+            <a href="/admin/index">首页</a>
+            <a href="/admin/info/list" class="active">信息管理</a>
+            <a href="/admin/category/list">分类管理</a>
+            <a href="/admin/tag/list">标签管理</a>
+            <a href="/admin/log/list">操作日志</a>
+        </div>
+
+        <div class="content">
+            <div class="toolbar">
+                <div class="search">
+                    <form action="/admin/info/list" method="get" style="display: flex; gap: 10px;">
+                        <select name="categoryId">
+                            <option value="">全部分类</option>
+                            <option th:each="cat : ${categories}" 
+                                    th:value="${cat.id}" 
+                                    th:text="${cat.name}"
+                                    th:selected="${categoryId == cat.id}"></option>
+                        </select>
+                        <input type="text" name="keyword" placeholder="搜索标题..." th:value="${keyword}">
+                        <button type="submit" class="btn btn-primary">搜索</button>
+                    </form>
+                </div>
+                <a href="/admin/info/add" class="btn btn-success">新增信息</a>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>标题</th>
+                        <th>分类</th>
+                        <th>标签</th>
+                        <th>浏览量</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="info : ${pageInfo.list}">
+                        <td th:text="${info.id}"></td>
+                        <td th:text="${info.title}"></td>
+                        <td th:text="${info.category != null ? info.category.name : '-'}"></td>
+                        <td>
+                            <div class="tags">
+                                <span class="tag" th:each="tag : ${info.tags}" 
+                                      th:style="'background:' + ${tag.color}"
+                                      th:text="${tag.name}"></span>
+                            </div>
+                        </td>
+                        <td th:text="${info.viewCount}"></td>
+                        <td th:text="${info.status == 1 ? '已发布' : '草稿'}"></td>
+                        <td th:text="${#dates.format(info.createTime, 'yyyy-MM-dd')}"></td>
+                        <td>
+                            <a th:href="@{/admin/info/edit/{id}(id=${info.id})}" class="btn btn-primary">编辑</a>
+                            <button class="btn btn-danger" th:onclick="'deleteInfo(' + ${info.id} + ')'">删除</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="pagination" th:if="${pageInfo.pages > 1}">
+                <a th:if="${pageInfo.hasPreviousPage}" 
+                   th:href="@{/admin/info/list(page=${pageInfo.prePage}, categoryId=${categoryId}, keyword=${keyword})}">上一页</a>
+                <a th:each="i : ${#numbers.sequence(1, pageInfo.pages)}"
+                   th:href="@{/admin/info/list(page=${i}, categoryId=${categoryId}, keyword=${keyword})}"
+                   th:text="${i}"
+                   th:classappend="${i == pageInfo.pageNum} ? 'active' : ''"></a>
+                <a th:if="${pageInfo.hasNextPage}" 
+                   th:href="@{/admin/info/list(page=${pageInfo.nextPage}, categoryId=${categoryId}, keyword=${keyword})}">下一页</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function deleteInfo(id) {
+            if (confirm('确定要删除吗？')) {
+                fetch('/admin/info/delete/' + id, {
+                    method: 'POST'
+                }).then(res => res.json()).then(data => {
+                    if (data.code === 200) {
+                        alert('删除成功');
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
+

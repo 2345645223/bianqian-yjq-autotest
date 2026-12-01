@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.system.mapper.InfoTagMapper">
+    
+    <insert id="insert">
+        INSERT INTO info_tag (info_id, tag_id)
+        VALUES (#{infoId}, #{tagId})
+    </insert>
+    
+    <delete id="deleteByInfoId">
+        DELETE FROM info_tag WHERE info_id = #{infoId}
+    </delete>
+    
+    <delete id="deleteByTagId">
+        DELETE FROM info_tag WHERE tag_id = #{tagId}
+    </delete>
+    
+    <select id="findByInfoId" resultType="com.system.entity.InfoTag">
+        SELECT * FROM info_tag WHERE info_id = #{infoId}
+    </select>
+    
+</mapper>
+

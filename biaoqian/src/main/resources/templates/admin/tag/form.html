@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${tag != null ? '编辑标签' : '新增标签'}">标签表单</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; }
+        .header { background: #2c3e50; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; }
+        .header a { color: white; text-decoration: none; }
+        .main { display: flex; height: calc(100vh - 60px); }
+        .sidebar { width: 200px; background: #34495e; color: white; }
+        .sidebar a { display: block; padding: 15px 20px; color: white; text-decoration: none; border-bottom: 1px solid #2c3e50; }
+        .sidebar a:hover, .sidebar a.active { background: #2c3e50; }
+        .content { flex: 1; padding: 20px; background: #ecf0f1; overflow-y: auto; }
+        .form-box { background: white; padding: 30px; border-radius: 5px; max-width: 600px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 3px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 3px; cursor: pointer; margin-right: 10px; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-secondary { background: #95a5a6; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>信息管理系统 - 管理后台</h1>
+        <a href="/admin/logout">退出</a>
+    </div>
+
+    <div class="main">
+        <div class="sidebar">
+            <a href="/admin/index">首页</a>
+            <a href="/admin/info/list">信息管理</a>
+            <a href="/admin/category/list">分类管理</a>
+            <a href="/admin/tag/list" class="active">标签管理</a>
+            <a href="/admin/log/list">操作日志</a>
+        </div>
+
+        <div class="content">
+            <div class="form-box">
+                <h2 th:text="${tag != null ? '编辑标签' : '新增标签'}"></h2>
+                <form id="tagForm" style="margin-top: 20px;">
+                    <input type="hidden" name="id" th:value="${tag != null ? tag.id : ''}">
+                    
+                    <div class="form-group">
+                        <label>标签名称</label>
+                        <input type="text" name="name" th:value="${tag != null ? tag.name : ''}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>颜色（格式：#ff6b6b）</label>
+                        <input type="color" name="color" th:value="${tag != null ? tag.color : '#3498db'}" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a href="/admin/tag/list" class="btn btn-secondary">返回</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('tagForm').onsubmit = function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            
+            fetch('/admin/tag/save', {
+                method: 'POST',
+                body: formData
+            }).then(res => res.json()).then(data => {
+                if (data.code === 200) {
+                    alert('保存成功');
+                    location.href = '/admin/tag/list';
+                } else {
+                    alert(data.message);
+                }
+            });
+        };
+    </script>
+</body>
+</html>
+

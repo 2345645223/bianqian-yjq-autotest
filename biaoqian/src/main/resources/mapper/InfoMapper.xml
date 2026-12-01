@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.system.mapper.InfoMapper">
+    
+    <resultMap id="BaseResultMap" type="com.system.entity.Info">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <association property="category" javaType="com.system.entity.Category">
+            <id column="c_id" property="id"/>
+            <result column="c_name" property="name"/>
+        </association>
+    </resultMap>
+    
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT i.*, c.id as c_id, c.name as c_name
+        FROM info i
+        LEFT JOIN category c ON i.category_id = c.id
+        <where>
+            i.status = 1
+            <if test="categoryId != null">
+                AND i.category_id = #{categoryId}
+            </if>
+            <if test="tagId != null">
+                AND EXISTS (SELECT 1 FROM info_tag it WHERE it.info_id = i.id AND it.tag_id = #{tagId})
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (i.title LIKE CONCAT('%', #{keyword}, '%') OR i.content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY i.create_time DESC
+    </select>
+    
+    <select id="findFavoritesByUserId" resultMap="BaseResultMap">
+        SELECT i.*, c.id as c_id, c.name as c_name
+        FROM info i
+        LEFT JOIN category c ON i.category_id = c.id
+        INNER JOIN favorite f ON i.id = f.info_id
+        WHERE f.user_id = #{userId} AND i.status = 1
+        ORDER BY f.create_time DESC
+    </select>
+    
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT i.*, c.id as c_id, c.name as c_name
+        FROM info i
+        LEFT JOIN category c ON i.category_id = c.id
+        WHERE i.id = #{id}
+    </select>
+    
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO info (title, content, cover_image, category_id, status)
+        VALUES (#{title}, #{content}, #{coverImage}, #{categoryId}, #{status})
+    </insert>
+    
+    <update id="update">
+        UPDATE info
+        SET title = #{title}, content = #{content}, 
+            cover_image = #{coverImage}, category_id = #{categoryId}, status = #{status}
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM info WHERE id = #{id}
+    </delete>
+    
+    <update id="incrementViewCount">
+        UPDATE info SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+    
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM info
+    </select>
+    
+</mapper>
+

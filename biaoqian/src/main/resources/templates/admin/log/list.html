@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>操作日志</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; }
+        .header { background: #2c3e50; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; }
+        .header a { color: white; text-decoration: none; }
+        .main { display: flex; height: calc(100vh - 60px); }
+        .sidebar { width: 200px; background: #34495e; color: white; }
+        .sidebar a { display: block; padding: 15px 20px; color: white; text-decoration: none; border-bottom: 1px solid #2c3e50; }
+        .sidebar a:hover, .sidebar a.active { background: #2c3e50; }
+        .content { flex: 1; padding: 20px; background: #ecf0f1; overflow-y: auto; }
+        table { width: 100%; background: white; border-radius: 5px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ecf0f1; }
+        th { background: #34495e; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>信息管理系统 - 管理后台</h1>
+        <a href="/admin/logout">退出</a>
+    </div>
+
+    <div class="main">
+        <div class="sidebar">
+            <a href="/admin/index">首页</a>
+            <a href="/admin/info/list">信息管理</a>
+            <a href="/admin/category/list">分类管理</a>
+            <a href="/admin/tag/list">标签管理</a>
+            <a href="/admin/log/list" class="active">操作日志</a>
+        </div>
+
+        <div class="content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>操作</th>
+                        <th>模块</th>
+                        <th>内容</th>
+                        <th>IP地址</th>
+                        <th>操作时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="log : ${logs}">
+                        <td th:text="${log.id}"></td>
+                        <td th:text="${log.operation}"></td>
+                        <td th:text="${log.module}"></td>
+                        <td th:text="${log.content}"></td>
+                        <td th:text="${log.ip}"></td>
+                        <td th:text="${#dates.format(log.createTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+

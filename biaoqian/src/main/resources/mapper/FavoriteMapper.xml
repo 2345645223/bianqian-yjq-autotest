@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.system.mapper.FavoriteMapper">
+    
+    <select id="findByUserIdAndInfoId" resultType="com.system.entity.Favorite">
+        SELECT * FROM favorite WHERE user_id = #{userId} AND info_id = #{infoId}
+    </select>
+    
+    <insert id="insert">
+        INSERT INTO favorite (user_id, info_id)
+        VALUES (#{userId}, #{infoId})
+    </insert>
+    
+    <delete id="delete">
+        DELETE FROM favorite WHERE user_id = #{userId} AND info_id = #{infoId}
+    </delete>
+    
+</mapper>
+

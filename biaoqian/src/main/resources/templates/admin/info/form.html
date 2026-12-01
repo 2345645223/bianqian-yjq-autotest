@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${info != null ? '编辑信息' : '新增信息'}">信息表单</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; }
+        .header { background: #2c3e50; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; }
+        .header a { color: white; text-decoration: none; }
+        .main { display: flex; height: calc(100vh - 60px); }
+        .sidebar { width: 200px; background: #34495e; color: white; }
+        .sidebar a { display: block; padding: 15px 20px; color: white; text-decoration: none; border-bottom: 1px solid #2c3e50; }
+        .sidebar a:hover, .sidebar a.active { background: #2c3e50; }
+        .content { flex: 1; padding: 20px; background: #ecf0f1; overflow-y: auto; }
+        .form-box { background: white; padding: 30px; border-radius: 5px; max-width: 800px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 3px; }
+        .form-group textarea { min-height: 200px; }
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 15px; }
+        .checkbox-group label { font-weight: normal; }
+        .btn { padding: 10px 20px; border: none; border-radius: 3px; cursor: pointer; margin-right: 10px; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-secondary { background: #95a5a6; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>信息管理系统 - 管理后台</h1>
+        <a href="/admin/logout">退出</a>
+    </div>
+
+    <div class="main">
+        <div class="sidebar">
+            <a href="/admin/index">首页</a>
+            <a href="/admin/info/list" class="active">信息管理</a>
+            <a href="/admin/category/list">分类管理</a>
+            <a href="/admin/tag/list">标签管理</a>
+            <a href="/admin/log/list">操作日志</a>
+        </div>
+
+        <div class="content">
+            <div class="form-box">
+                <h2 th:text="${info != null ? '编辑信息' : '新增信息'}"></h2>
+                <form id="infoForm" style="margin-top: 20px;">
+                    <input type="hidden" name="id" th:value="${info != null ? info.id : ''}">
+                    
+                    <div class="form-group">
+                        <label>标题</label>
+                        <input type="text" name="title" th:value="${info != null ? info.title : ''}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>分类</label>
+                        <select name="categoryId" required>
+                            <option value="">请选择分类</option>
+                            <option th:each="cat : ${categories}" 
+                                    th:value="${cat.id}" 
+                                    th:text="${cat.name}"
+                                    th:selected="${info != null && info.categoryId == cat.id}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>标签</label>
+                        <div class="checkbox-group">
+                            <label th:each="tag : ${tags}">
+                                <input type="checkbox" name="tagIds" th:value="${tag.id}"
+                                       th:checked="${info != null && #lists.contains(info.tags.![id], tag.id)}">
+                                <span th:text="${tag.name}"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>封面图片</label>
+                        <input type="file" id="coverFile" accept="image/*">
+                        <input type="hidden" name="coverImage" th:value="${info != null ? info.coverImage : ''}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>内容</label>
+                        <textarea name="content" th:text="${info != null ? info.content : ''}"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select name="status">
+                            <option value="1" th:selected="${info == null || info.status == 1}">发布</option>
+                            <option value="0" th:selected="${info != null && info.status == 0}">草稿</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a href="/admin/info/list" class="btn btn-secondary">返回</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('coverFile').onchange = function() {
+            var file = this.files[0];
+            var formData = new FormData();
+            formData.append('file', file);
+            
+            fetch('/admin/info/uploadImage', {
+                method: 'POST',
+                body: formData
+            }).then(res => res.json()).then(data => {
+                if (data.code === 200) {
+                    document.querySelector('input[name="coverImage"]').value = data.data;
+                    alert('上传成功');
+                } else {
+                    alert(data.message);
+                }
+            });
+        };
+
+        document.getElementById('infoForm').onsubmit = function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            
+            fetch('/admin/info/save', {
+                method: 'POST',
+                body: formData
+            }).then(res => res.json()).then(data => {
+                if (data.code === 200) {
+                    alert('保存成功');
+                    location.href = '/admin/info/list';
+                } else {
+                    alert(data.message);
+                }
+            });
+        };
+    </script>
+</body>
+</html>
+

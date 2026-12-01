@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.system.mapper.TagMapper">
+    
+    <resultMap id="BaseResultMap" type="com.system.entity.Tag">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="color" property="color"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM tag ORDER BY id DESC
+    </select>
+    
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM tag WHERE id = #{id}
+    </select>
+    
+    <select id="findByInfoId" resultMap="BaseResultMap">
+        SELECT t.* FROM tag t
+        INNER JOIN info_tag it ON t.id = it.tag_id
+        WHERE it.info_id = #{infoId}
+    </select>
+    
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tag (name, color)
+        VALUES (#{name}, #{color})
+    </insert>
+    
+    <update id="update">
+        UPDATE tag
+        SET name = #{name}, color = #{color}
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM tag WHERE id = #{id}
+    </delete>
+    
+    <select id="countInfoByTag" resultType="int">
+        SELECT COUNT(*) FROM info_tag WHERE tag_id = #{tagId}
+    </select>
+    
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM tag
+    </select>
+    
+</mapper>
+

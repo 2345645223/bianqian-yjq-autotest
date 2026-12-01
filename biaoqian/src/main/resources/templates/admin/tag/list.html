@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>标签管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; }
+        .header { background: #2c3e50; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; }
+        .header a { color: white; text-decoration: none; }
+        .main { display: flex; height: calc(100vh - 60px); }
+        .sidebar { width: 200px; background: #34495e; color: white; }
+        .sidebar a { display: block; padding: 15px 20px; color: white; text-decoration: none; border-bottom: 1px solid #2c3e50; }
+        .sidebar a:hover, .sidebar a.active { background: #2c3e50; }
+        .content { flex: 1; padding: 20px; background: #ecf0f1; overflow-y: auto; }
+        .toolbar { background: white; padding: 15px; margin-bottom: 20px; border-radius: 5px; text-align: right; }
+        .btn { padding: 8px 15px; border: none; border-radius: 3px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        table { width: 100%; background: white; border-radius: 5px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ecf0f1; }
+        th { background: #34495e; color: white; }
+        .tag-preview { padding: 5px 15px; border-radius: 3px; color: white; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>信息管理系统 - 管理后台</h1>
+        <a href="/admin/logout">退出</a>
+    </div>
+
+    <div class="main">
+        <div class="sidebar">
+            <a href="/admin/index">首页</a>
+            <a href="/admin/info/list">信息管理</a>
+            <a href="/admin/category/list">分类管理</a>
+            <a href="/admin/tag/list" class="active">标签管理</a>
+            <a href="/admin/log/list">操作日志</a>
+        </div>
+
+        <div class="content">
+            <div class="toolbar">
+                <a href="/admin/tag/add" class="btn btn-success">新增标签</a>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>名称</th>
+                        <th>颜色</th>
+                        <th>预览</th>
+                        <th>信息数量</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="tag : ${tags}">
+                        <td th:text="${tag.id}"></td>
+                        <td th:text="${tag.name}"></td>
+                        <td th:text="${tag.color}"></td>
+                        <td>
+                            <span class="tag-preview" th:style="'background:' + ${tag.color}" th:text="${tag.name}"></span>
+                        </td>
+                        <td th:text="${countMap.get(tag.id)}"></td>
+                        <td th:text="${#dates.format(tag.createTime, 'yyyy-MM-dd')}"></td>
+                        <td>
+                            <a th:href="@{/admin/tag/edit/{id}(id=${tag.id})}" class="btn btn-primary">编辑</a>
+                            <button class="btn btn-danger" th:onclick="'deleteTag(' + ${tag.id} + ')'">删除</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function deleteTag(id) {
+            if (confirm('确定要删除吗？删除后相关信息的标签关联也会被删除。')) {
+                fetch('/admin/tag/delete/' + id, {
+                    method: 'POST'
+                }).then(res => res.json()).then(data => {
+                    if (data.code === 200) {
+                        alert('删除成功');
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
+
